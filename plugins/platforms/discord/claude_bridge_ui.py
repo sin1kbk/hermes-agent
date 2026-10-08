@@ -28,10 +28,8 @@ def define_decision_outbox_view() -> type:
     """
     import discord
 
-    from plugins.platforms.discord.adapter import (
-        _DISCORD_BUTTON_LABEL_LIMIT,
-        _component_check_auth,
-    )
+    from plugins.platforms.discord.adapter import _DISCORD_BUTTON_LABEL_LIMIT
+    from plugins.platforms.discord.adapter_component_auth import _component_check_auth
 
     class DecisionOutboxView(discord.ui.View):
         """Buttons for a claude_bridge escalation decision.
