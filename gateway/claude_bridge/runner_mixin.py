@@ -9,7 +9,7 @@ Only ever mixed into ``GatewayRunner`` (same pattern as
 ``self.adapters``, ``self.config`` — that only exist there.
 
 ``gateway.run`` imports this module at the top of the file, so its own
-module-level helpers (``_get_channel_override``, ``_load_gateway_runtime_config``,
+module-level helpers (``_get_channel_override``, ``_load_gateway_config``,
 ``_is_slack_ignored_channel``) are imported lazily, inside the method bodies
 that need them, to avoid importing a not-yet-fully-loaded module.
 """
@@ -173,7 +173,7 @@ class ClaudeBridgeRunnerMixin:
 
         from gateway.run import (
             _get_channel_override,
-            _load_gateway_runtime_config,
+            _load_gateway_config,
             _profile_runtime_scope,
         )
 
@@ -203,9 +203,9 @@ class ClaudeBridgeRunnerMixin:
             if getattr(config, "multiplex_profiles", False):
                 profile_home = self._resolve_profile_home_for_source(normalized_source)
                 with _profile_runtime_scope(profile_home):
-                    runtime_config = _load_gateway_runtime_config()
+                    runtime_config = _load_gateway_config()
             else:
-                runtime_config = _load_gateway_runtime_config()
+                runtime_config = _load_gateway_config()
         except Exception:
             logger.warning(
                 "Failed to load model.provider for message routing: "
