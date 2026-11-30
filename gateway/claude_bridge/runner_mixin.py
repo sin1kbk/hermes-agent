@@ -537,6 +537,10 @@ class ClaudeBridgeRunnerMixin:
 
         if not await self._gate_unauthorized_message(event, is_internal=is_internal):
             return None
+        # Same bot-loop budget and chain rules as the native inbound path (run_inbound.py).
+        if not getattr(event, "_bot_loop_admitted", False) and not (
+                self._admit_bot_message_for_source(source) and self._admit_bot_chain(event)):
+            return None
         model = model.strip() if isinstance(model, str) else ""
         if model.lower() == CLAUDE_BRIDGE_MODEL_ID:
             model = ""
@@ -548,6 +552,7 @@ class ClaudeBridgeRunnerMixin:
                 event, model=model, effort=effort
             )
         if reply is not None:
+            self._note_bot_reply(source)
             self._schedule_claude_bridge_retitle(event)
         return reply
 

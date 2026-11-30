@@ -92,13 +92,13 @@ async def finish_claude_bridge_model_switch(
     )
     from hermes_cli.model_switch import format_model_for_display
 
-    _sess_db = getattr(mixin_self, "_session_db", None)
-    if _sess_db is not None:
+    _store = getattr(mixin_self, "persistence", None)
+    if _store is not None:
         try:
             _sess_entry = await mixin_self.async_session_store.get_or_create_session(source)
             if getattr(_sess_entry, "was_auto_reset", False):
                 _sess_entry.was_auto_reset = False
-            await _sess_db.update_session_model(
+            await _store.aio.sessions.update_model(
                 _sess_entry.session_id, result.new_model,
                 provider=result.target_provider,
             )

@@ -507,8 +507,7 @@ class GatewayModelCommandsMixin:
         # Uncapped: each adapter bounds its own rendering (Telegram pages, Discord 75, Slack 100) and
         # shows "N more" past it; a shared cap below those hid every model past #50 (#129260).
         try:  # off-loop: listing still reads config/disk cache synchronously (#41289)
-            gw_cfg = getattr(self, "gateway_config", None) or getattr(self, "config", None)
-            bridge_enabled, bridge_models, _ = claude_bridge_picker_context(gw_cfg)
+            bridge_enabled, bridge_models = claude_bridge_picker_context(self)
             picker_kwargs = dict(listing_kwargs, include_claude_bridge=bridge_enabled, claude_bridge_models=bridge_models)
             providers = await asyncio.to_thread(list_picker_providers, include_moa=True, **picker_kwargs)
         except Exception:

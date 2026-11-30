@@ -117,6 +117,29 @@ class TestClaudeBridgeHandlerAuthorization:
         assert seen == ["hi"]
 
     @pytest.mark.asyncio
+    async def test_bot_loop_guard_stops_bridge_turn(self):
+        runner, _adapter = _make_runner()
+        runner._admit_bot_message_for_source = lambda source: True
+        runner._admit_bot_chain = lambda event: False
+        runner.claude_bridge.handle_message = AsyncMock(
+            side_effect=AssertionError("a guarded bot exchange reached the bridge")
+        )
+
+        assert await runner._claude_bridge_handler(_event(user_id="user1")) is None
+
+    @pytest.mark.asyncio
+    async def test_bridge_reply_is_noted_for_the_bot_loop_guard(self):
+        runner, _adapter = _make_runner()
+        noted = []
+        runner._note_bot_reply = noted.append
+        runner._schedule_claude_bridge_retitle = lambda event: None
+        runner.claude_bridge.handle_message = AsyncMock(return_value="ok")
+        event = _event(user_id="user1")
+
+        assert await runner._claude_bridge_handler(event) == "ok"
+        assert noted == [event.source]
+
+    @pytest.mark.asyncio
     async def test_select_message_handler_returns_dynamic_router_when_enabled(self):
         runner, _adapter = _make_runner()
         handler = runner._select_message_handler()
