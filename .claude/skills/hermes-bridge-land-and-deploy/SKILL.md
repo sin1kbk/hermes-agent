@@ -64,10 +64,13 @@ git merge --ff-only origin/claude-bridge   # dangerouslyDisableSandbox: true
 ## 3. gateway を再起動して新しいコードを読ませる
 
 ```bash
-launchctl kickstart -k user/501/ai.hermes-launch.gateway   # dangerouslyDisableSandbox: true
+launchctl kickstart -k gui/$(id -u)/ai.hermes-launch.gateway   # dangerouslyDisableSandbox: true
 sleep 3
-launchctl print user/501/ai.hermes-launch.gateway 2>&1 | head -6   # dangerouslyDisableSandbox: true
+launchctl print gui/$(id -u)/ai.hermes-launch.gateway 2>&1 | head -6   # dangerouslyDisableSandbox: true
 ```
+
+LaunchAgents は `gui/<uid>` ドメインに入る。`user/<uid>` では `Could not find service` で失敗する（bacchus 機、2026-11-30）。
+依存は repository の `venv` ではなく hermes が管理する環境（`~/.hermes/installs/<id>/environments/<id>/venv`）から読む。uv.lock が変わると起動時に作り直すので、upstream を取り込んだ後の再起動は数分かかる。
 
 `launchctl kickstart` は sandbox越しだと `Could not kickstart service ...: 1: Operation not
 permitted` で失敗する（launchctl の IPC がブロックされるため）。`dangerouslyDisableSandbox:
