@@ -44,7 +44,7 @@ def _make_runner(authorized_users=frozenset({"user1"})):
     runner.pairing_store.generate_code.return_value = "ABC123"
     adapter = MagicMock()
     adapter.send = AsyncMock()
-    runner._adapter_for_source = lambda source: adapter
+    runner._delivery_adapter_for = lambda source: adapter
     runner.claude_bridge = ClaudeBridge(ClaudeBridgeConfig(enabled=True, working_dir="/tmp"))
     return runner, adapter
 

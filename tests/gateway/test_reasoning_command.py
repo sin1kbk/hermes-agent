@@ -128,7 +128,7 @@ class TestReasoningCommand:
 
         await runner._handle_reasoning_command(event)
 
-        assert runner._session_reasoning_overrides[session_key] == {
+        assert runner._session_state(session_key).conversation.reasoning_override == {
             "enabled": True,
             "effort": "minimal",
         }

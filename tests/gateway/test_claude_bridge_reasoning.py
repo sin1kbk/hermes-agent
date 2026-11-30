@@ -41,7 +41,6 @@ def _make_runner(adapter=None):
     runner._ephemeral_system_prompt = ""
     runner._prefill_messages = []
     runner._reasoning_config = None
-    runner._session_reasoning_overrides = {}
     runner._show_reasoning = False
     runner._provider_routing = {}
     runner._fallback_model = None
@@ -51,7 +50,7 @@ def _make_runner(adapter=None):
     runner.hooks.loaded_hooks = []
     runner._session_db = None
     runner._get_or_create_gateway_honcho = lambda session_key: (None, None)
-    runner._adapter_for_source = lambda source: adapter
+    runner._delivery_adapter_for = lambda source: adapter
     runner._thread_metadata_for_source = lambda source, anchor=None: {}
     runner._reply_anchor_for_event = lambda event: None
     return runner
@@ -77,7 +76,8 @@ class TestClaudeBridgeReasoningCommand:
         result = await runner._handle_reasoning_command(event)
 
         assert "Claude Bridge supports only" in result
-        assert session_key not in runner._session_reasoning_overrides
+        state = runner._peek_session_state(session_key)
+        assert state is None or state.conversation.reasoning_override is None
 
 
 class TestClaudeBridgeReasoningPicker:

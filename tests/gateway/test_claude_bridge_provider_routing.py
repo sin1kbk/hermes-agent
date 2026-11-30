@@ -4,7 +4,7 @@ from copy import deepcopy
 from unittest.mock import AsyncMock
 
 import pytest
-import yaml
+import json
 
 import gateway.run as gateway_run
 from gateway.claude_bridge import ClaudeBridge
@@ -42,7 +42,7 @@ def _write_config(
     tmp_path, monkeypatch, provider: str, *, default_model: str = "configured-model"
 ) -> None:
     (tmp_path / "config.yaml").write_text(
-        yaml.safe_dump(
+        json.dumps(
             {
                 "model": {"default": default_model, "provider": provider},
                 "claude_bridge": {"enabled": True, "working_dir": str(tmp_path)},
@@ -129,7 +129,7 @@ async def test_bridge_resolves_global_and_per_model_reasoning_effort(
         tmp_path, monkeypatch, CLAUDE_BRIDGE_PROVIDER_ID, default_model="claude-opus-5"
     )
     (tmp_path / "config.yaml").write_text(
-        yaml.safe_dump(
+        json.dumps(
             {
                 "model": {
                     "default": "claude-opus-5",
@@ -152,7 +152,7 @@ async def test_bridge_resolves_global_and_per_model_reasoning_effort(
     )
 
     (tmp_path / "config.yaml").write_text(
-        yaml.safe_dump(
+        json.dumps(
             {
                 "model": {
                     "default": "claude-opus-5",
@@ -187,7 +187,7 @@ async def test_bridge_omits_unset_or_unsupported_reasoning_effort(
     runner._claude_bridge_handler.assert_awaited_once_with(event, model="configured-model")
 
     (tmp_path / "config.yaml").write_text(
-        yaml.safe_dump(
+        json.dumps(
             {
                 "model": {"default": "configured-model", "provider": CLAUDE_BRIDGE_PROVIDER_ID},
                 "agent": {"reasoning_effort": "ultra"},
@@ -650,7 +650,7 @@ def test_bridge_endpoint_resolution_fails_closed(tmp_path, monkeypatch):
     assert model is None
 
     (tmp_path / "config.yaml").write_text(
-        yaml.safe_dump(
+        json.dumps(
             {
                 "fallback_providers": [
                     {
